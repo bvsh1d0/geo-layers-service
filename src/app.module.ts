@@ -59,10 +59,10 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
     },
-    {
-      provide: APP_GUARD,
-      useClass: ApiKeyGuard,
-    },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: ApiKeyGuard,
+    // },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

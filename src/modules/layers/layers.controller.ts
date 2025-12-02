@@ -26,8 +26,8 @@ import {
 
 @ApiTags('layers')
 @Controller('layers')
-@UseGuards(ApiKeyGuard)
-@ApiSecurity('api-key')
+// @UseGuards(ApiKeyGuard)
+// @ApiSecurity('api-key')
 export class LayersController {
   constructor(
     private readonly volcanoesProvider: VolcanoesProvider,
@@ -47,7 +47,8 @@ export class LayersController {
   @Get('volcanoes')
   @ApiOperation({
     summary: 'Get Holocene volcanoes data from Smithsonian Institution',
-    description: 'Returns GeoJSON FeatureCollection of all known Holocene volcanoes',
+    description:
+      'Returns GeoJSON FeatureCollection of all known Holocene volcanoes',
   })
   async getVolcanoes() {
     return this.volcanoesProvider.execute();
@@ -65,7 +66,8 @@ export class LayersController {
   @Get('wildfires')
   @ApiOperation({
     summary: 'Get wildfire data from NASA FIRMS',
-    description: 'Returns active fire detections for the specified number of days',
+    description:
+      'Returns active fire detections for the specified number of days',
   })
   async getWildfires(@Query() dto: GetWildfiresQueryDto) {
     // TODO: Implement wildfires provider with CSV streaming
@@ -74,7 +76,10 @@ export class LayersController {
       data: { type: 'FeatureCollection', features: [] },
       timestamp: new Date(),
       count: 0,
-      metadata: { message: 'Wildfires endpoint not yet implemented - requires NASA FIRMS URL' },
+      metadata: {
+        message:
+          'Wildfires endpoint not yet implemented - requires NASA FIRMS URL',
+      },
     };
   }
 
@@ -99,7 +104,8 @@ export class LayersController {
   @Get('earthquakes')
   @ApiOperation({
     summary: 'Get earthquake data from USGS',
-    description: 'Returns earthquakes within the specified time range and magnitude threshold',
+    description:
+      'Returns earthquakes within the specified time range and magnitude threshold',
   })
   async getEarthquakes(@Query() dto: GetEarthquakesQueryDto) {
     return this.earthquakesProvider.execute(dto);
