@@ -8,7 +8,9 @@ export const coerceBoolean = z
 export const envSchema = z.object({
   // Application
   PORT: z.coerce.number().default(3000),
-  NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(['development', 'staging', 'production'])
+    .default('development'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
   // Database (PostgreSQL + PostGIS)
@@ -85,7 +87,9 @@ export const envSchema = z.object({
   AZOS_NETWORK_URL: z
     .string()
     .url()
-    .default('https://mesonet.agron.iastate.edu/geojson/network.py?network=AZOS&only_online=1'),
+    .default(
+      'https://mesonet.agron.iastate.edu/geojson/network.py?network=AZOS&only_online=1',
+    ),
 
   // Flights
   OPENSKY_NETWORK_URL: z
@@ -110,12 +114,3 @@ export const envSchema = z.object({
 });
 
 export type Env = z.infer<typeof envSchema>;
-
-export function validateEnv(): Env {
-  const parsed = envSchema.safeParse(process.env);
-  if (!parsed.success) {
-    console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors);
-    throw new Error('Invalid environment variables');
-  }
-  return parsed.data;
-}

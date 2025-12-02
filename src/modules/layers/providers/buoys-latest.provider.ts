@@ -10,7 +10,7 @@ import { BaseLayerProvider } from './base-layer.provider';
 export class BuoysLatestProvider extends BaseLayerProvider {
   constructor(
     httpService: HttpService,
-    configService: ConfigService<Env>,
+    configService: ConfigService<Env, true>,
     cacheService: CacheService,
   ) {
     super(httpService, configService, cacheService, LayerProvider.BUOYS_LATEST);

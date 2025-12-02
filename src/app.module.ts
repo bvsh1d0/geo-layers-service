@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
-import { validateEnv } from './config/env';
+import { envSchema } from './config/env';
 import { DatabaseModule } from './infra/database/database.module';
 import { CacheModule } from './infra/cache/cache.module';
 import { HttpModule } from './infra/http/http.module';
@@ -19,7 +19,7 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      validate: validateEnv,
+      validate: (env) => envSchema.parse(env),
       envFilePath: ['.env.local', '.env'],
     }),
 

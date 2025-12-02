@@ -4,16 +4,30 @@ import Redis from 'ioredis';
 import { REDIS_CLIENT } from './cache.module';
 import { Env } from '@/config/env';
 
+const fakeRedis = {
+  get: async (_key: string) => null,
+  set: async (_key: string, _value: string) => null,
+  setex: async (_key: string, _ttl: number, _value: string) => null,
+  del: async (..._keys: string[]) => 0,
+  keys: async (_pattern: string) => [],
+  exists: async (_key: string) => 0,
+  ttl: async (_key: string) => -1,
+  ping: async () => 'PONG',
+};
+
 @Injectable()
 export class CacheService {
   private readonly logger = new Logger(CacheService.name);
   private readonly prefix: string;
 
+  private readonly redis = fakeRedis;
+
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
-    private readonly configService: ConfigService<Env>,
+    // @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    private readonly configService: ConfigService<Env, true>,
   ) {
-    this.prefix = configService.get('CACHE_PREFIX', { infer: true }) || 'geo-layers';
+    this.prefix =
+      configService.get('CACHE_PREFIX', { infer: true }) || 'geo-layers';
   }
 
   private buildKey(key: string): string {
@@ -60,7 +74,9 @@ export class CacheService {
       if (keys.length === 0) return 0;
       return await this.redis.del(...keys);
     } catch (error) {
-      this.logger.error(`Cache delPattern error for pattern ${pattern}: ${error}`);
+      this.logger.error(
+        `Cache delPattern error for pattern ${pattern}: ${error}`,
+      );
       return 0;
     }
   }

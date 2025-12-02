@@ -2,7 +2,11 @@ import { Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { LayerProvider, LayerResponse, GeoJSONFeatureCollection } from '@/common/types/layer-types';
+import {
+  LayerProvider,
+  LayerResponse,
+  GeoJSONFeatureCollection,
+} from '@/common/types/layer-types';
 import { CacheService } from '@/infra/cache/cache.service';
 import { CACHE_TTL, CACHE_KEYS } from '@/common/constants/cache-ttl.constants';
 import { Env } from '@/config/env';
@@ -13,7 +17,7 @@ export abstract class BaseLayerProvider {
 
   constructor(
     protected readonly httpService: HttpService,
-    protected readonly configService: ConfigService<Env>,
+    protected readonly configService: ConfigService<Env, true>,
     protected readonly cacheService: CacheService,
     protected readonly provider: LayerProvider,
   ) {
@@ -21,7 +25,9 @@ export abstract class BaseLayerProvider {
     this.cacheTtl = CACHE_TTL[provider];
   }
 
-  protected abstract fetchData(...args: unknown[]): Promise<GeoJSONFeatureCollection | object>;
+  protected abstract fetchData(
+    ...args: unknown[]
+  ): Promise<GeoJSONFeatureCollection | object>;
 
   protected buildCacheKey(paramsHash?: string): string {
     return CACHE_KEYS.liveLayer(this.provider, paramsHash);
@@ -29,12 +35,15 @@ export abstract class BaseLayerProvider {
 
   protected hashParams(params: object): string {
     const sortedKeys = Object.keys(params).sort();
-    const sortedParams = sortedKeys.map((key) => `${key}=${params[key as keyof typeof params]}`).join('&');
+    const sortedParams = sortedKeys
+      .map((key) => `${key}=${params[key as keyof typeof params]}`)
+      .join('&');
     return Buffer.from(sortedParams).toString('base64url').substring(0, 16);
   }
 
   async execute(...args: unknown[]): Promise<LayerResponse> {
-    const paramsHash = args.length > 0 ? this.hashParams(args[0] as object) : undefined;
+    const paramsHash =
+      args.length > 0 ? this.hashParams(args[0] as object) : undefined;
     const cacheKey = this.buildCacheKey(paramsHash);
 
     // Check cache first
@@ -43,7 +52,7 @@ export abstract class BaseLayerProvider {
       this.logger.debug(`Cache hit for ${this.provider}`);
       return {
         ...cached,
-        metadata: { ...cached.metadata, cached: true },
+        // metadata: { ...cached.metadata, cached: true },
       };
     }
 
@@ -70,7 +79,9 @@ export abstract class BaseLayerProvider {
 
       // Cache the response
       await this.cacheService.set(cacheKey, response, this.cacheTtl);
-      this.logger.debug(`Fetched ${this.provider} in ${Date.now() - startTime}ms, ${count} features`);
+      this.logger.debug(
+        `Fetched ${this.provider} in ${Date.now() - startTime}ms, ${count} features`,
+      );
 
       return response;
     } catch (error) {
