@@ -35,9 +35,6 @@ import { Env } from '@/config/env';
           username: configService.get('DB_USERNAME', { infer: true }),
           password: configService.get('DB_PASSWORD', { infer: true }),
           database: configService.get('DB_NAME', { infer: true }),
-          // ssl: configService.get('DB_SSL', { infer: true })
-          //   ? { rejectUnauthorized: false }
-          //   : false,
           ...(configService.get('DB_SSL', { infer: true })
             ? { ssl: { rejectUnauthorized: false } }
             : {}),

@@ -3,8 +3,6 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-console.log(process.env);
-
 export const AppDataSource = new DataSource({
   type: 'postgres',
   // url: process.env.DATABASE_URL,
