@@ -22,7 +22,7 @@ export class DailySnapshotTask {
   private readonly isEnabled: boolean;
 
   constructor(
-    private readonly configService: ConfigService<Env>,
+    private readonly configService: ConfigService<Env, true>,
     private readonly snapshotStorage: SnapshotStorageService,
     private readonly volcanoesProvider: VolcanoesProvider,
     private readonly activeVolcanoesProvider: ActiveVolcanoesProvider,

@@ -12,7 +12,7 @@ export class ActiveStormsProvider extends BaseLayerProvider {
 
   constructor(
     httpService: HttpService,
-    configService: ConfigService<Env>,
+    configService: ConfigService<Env, true>,
     cacheService: CacheService,
   ) {
     super(httpService, configService, cacheService, LayerProvider.ACTIVE_STORMS);

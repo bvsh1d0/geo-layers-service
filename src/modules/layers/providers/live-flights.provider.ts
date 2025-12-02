@@ -58,7 +58,7 @@ interface AirplanesLiveResponse {
 export class LiveFlightsProvider extends BaseLayerProvider {
   constructor(
     httpService: HttpService,
-    configService: ConfigService<Env>,
+    configService: ConfigService<Env, true>,
     cacheService: CacheService,
   ) {
     super(httpService, configService, cacheService, LayerProvider.LIVE_FLIGHTS);
