@@ -32,6 +32,7 @@ Data is organized by **type/format**, not by domain.
 - `timeseries/` → Weather data (OpenMeteo)
 - `imagery/` → Street imagery (Mapillary)
 - `grib/` → GRIB2 forecasts (NOAA GFS)
+- `osm/` → OpenStreetMap data (Overpass API)
 
 ### Data Serving (Client APIs)
 - `database-geo/` → PostGIS feature queries
@@ -63,6 +64,11 @@ src/modules/
 │   ├── providers/    # gfs-fetcher
 │   ├── dto/
 │   └── grib.controller.ts
+│
+├── osm/              # OpenStreetMap data (Overpass API)
+│   ├── providers/    # overpass
+│   ├── dto/
+│   └── osm.controller.ts
 │
 ├── streams/          # WebSocket real-time feeds
 │   └── gateways/     # ais-ships (AISStream.io)
@@ -174,6 +180,22 @@ pnpm test               # Run tests
 | `/imagery/mapillary/search` | Mapillary | Search street-level images |
 | `/imagery/mapillary/image/:id` | Mapillary | Get image details |
 | `/imagery/mapillary/nearby/:lat/:lng` | Mapillary | Images near location |
+
+### OSM (`/osm`)
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/osm` | Overpass API | Query OSM features by bbox and layers |
+| `/osm/layers` | - | List available OSM layers |
+
+**Query Parameters for `/osm`:**
+- `minLat`, `maxLat`, `minLon`, `maxLon` - Bounding box (max 1° x 1°)
+- `layers` - Comma-separated OSM tags (amenity, building, highway, etc.)
+- `zoom` - Map zoom level (affects cache TTL)
+- `timeout` - Overpass API timeout (10-60 seconds)
+
+**Available Layers:**
+amenity, building, highway, leisure, natural, waterway, landuse, shop, tourism, historic, power, railway, boundary, man_made, public_transport, place
 
 ### Tiles (`/tiles`)
 
