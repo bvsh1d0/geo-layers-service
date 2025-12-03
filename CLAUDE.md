@@ -35,7 +35,8 @@ Data is organized by **type/format**, not by domain.
 - `osm/` → OpenStreetMap data (Overpass API)
 
 ### Data Serving (Client APIs)
-- `database-geo/` → PostGIS feature queries
+- `database-geo/` → PostGIS feature queries (static reference data)
+- `features/` → Query persisted snapshots (fast, historical)
 - `vector-tiles/` → MVT tile generation
 - `ogc/` → OGC API compliance facade
 
@@ -100,6 +101,11 @@ src/modules/
 │
 ├── ogc/              # OGC API compliance
 │   └── ogc.controller.ts
+│
+├── features/         # Query persisted snapshots
+│   ├── services/     # geo-features-query
+│   ├── dto/
+│   └── features.controller.ts
 │
 ├── snapshots/        # Data persistence
 │   ├── entities/     # raw-snapshot, geo-feature, daily-aggregate
@@ -197,6 +203,40 @@ pnpm test               # Run tests
 **Available Layers:**
 amenity, building, highway, leisure, natural, waterway, landuse, shop, tourism, historic, power, railway, boundary, man_made, public_transport, place
 
+### Features (`/features`) - Database-Backed
+
+Query persisted snapshots from the database (fast, supports historical queries).
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/features` | - | List available providers |
+| `/features/:provider` | PostGIS | Latest features for provider |
+| `/features/:provider/info` | PostGIS | Provider metadata and stats |
+| `/features/:provider/stats` | PostGIS | Daily aggregated statistics |
+| `/features/:provider/:externalId` | PostGIS | Single feature by ID |
+
+**Supported Providers:**
+volcanoes, active-volcanoes, earthquakes, wildfires, active-storms, recent-storms, buoys-recent, buoys-latest, nws-weather-stations, azos-weather-network, wis2-stations
+
+**Query Parameters for `/features/:provider`:**
+- `date` - Filter by specific date (YYYY-MM-DD)
+- `active` - Only active features (default: true)
+- `limit` - Max features (default: 1000, max: 10000)
+- `offset` - Pagination offset
+- `bbox` - Bounding box filter (minLon,minLat,maxLon,maxLat)
+
+**Example:**
+```bash
+# Fast database query for latest earthquakes
+GET /features/earthquakes
+
+# Historical query for specific date
+GET /features/earthquakes?date=2024-12-01
+
+# Compare with live API (slower but real-time)
+GET /geojson/earthquakes
+```
+
 ### Tiles (`/tiles`)
 
 | Endpoint | Source | Description |
@@ -206,7 +246,7 @@ amenity, building, highway, leisure, natural, waterway, landuse, shop, tourism, 
 | `/tiles/:name` | - | Download PMTiles file |
 | `/tiles/generate/wildfires` | - | Trigger wildfires PMTiles generation |
 
-### Database Geo (`/database-geo`)
+### Database Geo (`/database-geo`) - Static Reference Data
 
 | Endpoint | Source | Description |
 |----------|--------|-------------|

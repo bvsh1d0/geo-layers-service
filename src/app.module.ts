@@ -23,6 +23,7 @@ import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { OgcModule } from './modules/ogc/ogc.module';
 import { GribModule } from './modules/grib/grib.module';
 import { OsmModule } from './modules/osm/osm.module';
+import { FeaturesModule } from './modules/features/features.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ApiKeyGuard } from './common/guards/api-key.guard';
 
@@ -72,6 +73,7 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     VectorTilesModule,   // MVT vector tiles (hydrosheds, soils)
     GribModule,          // GRIB2 format data (NOAA GFS)
     OsmModule,           // OpenStreetMap data (Overpass API)
+    FeaturesModule,      // Database-backed features (query persisted snapshots)
 
     // Core Modules
     AuthModule,
