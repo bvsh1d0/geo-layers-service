@@ -11,3 +11,5 @@ export * from './azos-weather-network.provider';
 export * from './global-flights.provider';
 export * from './live-flights.provider';
 export * from './flight-schedule.provider';
+export * from './wildfires.provider';
+export * from './wis2-stations.provider';

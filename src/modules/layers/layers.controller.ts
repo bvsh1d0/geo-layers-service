@@ -22,6 +22,8 @@ import {
   GlobalFlightsProvider,
   LiveFlightsProvider,
   FlightScheduleProvider,
+  WildfiresProvider,
+  Wis2StationsProvider,
 } from './providers';
 
 @ApiTags('layers')
@@ -42,6 +44,8 @@ export class LayersController {
     private readonly globalFlightsProvider: GlobalFlightsProvider,
     private readonly liveFlightsProvider: LiveFlightsProvider,
     private readonly flightScheduleProvider: FlightScheduleProvider,
+    private readonly wildfiresProvider: WildfiresProvider,
+    private readonly wis2StationsProvider: Wis2StationsProvider,
   ) {}
 
   @Get('volcanoes')
@@ -70,17 +74,7 @@ export class LayersController {
       'Returns active fire detections for the specified number of days',
   })
   async getWildfires(@Query() dto: GetWildfiresQueryDto) {
-    // TODO: Implement wildfires provider with CSV streaming
-    return {
-      provider: 'wildfires',
-      data: { type: 'FeatureCollection', features: [] },
-      timestamp: new Date(),
-      count: 0,
-      metadata: {
-        message:
-          'Wildfires endpoint not yet implemented - requires NASA FIRMS URL',
-      },
-    };
+    return this.wildfiresProvider.execute(dto);
   }
 
   @Get('storms/active')
@@ -153,14 +147,7 @@ export class LayersController {
     description: 'Returns weather stations from the WIS2 network (paginated)',
   })
   async getWis2Stations(@Query() dto: GetWis2StationsQueryDto) {
-    // TODO: Implement WIS2 multi-node provider
-    return {
-      provider: 'wis2_stations',
-      data: { type: 'FeatureCollection', features: [] },
-      timestamp: new Date(),
-      count: 0,
-      metadata: { message: 'WIS2 stations endpoint not yet implemented' },
-    };
+    return this.wis2StationsProvider.execute(dto);
   }
 
   @Get('flights/global')

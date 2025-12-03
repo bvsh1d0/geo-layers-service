@@ -46,8 +46,13 @@ export const envSchema = z.object({
     .url()
     .default('https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH'),
 
-  // Wildfires - NASA FIRMS
-  WILDFIRES_URL: z.string().url().optional(),
+  // Wildfires - NASA FIRMS (format: baseUrl/{days})
+  WILDFIRES_URL: z
+    .string()
+    .url()
+    .default(
+      'https://firms.modaps.eosdis.nasa.gov/api/country/csv/YOUR_MAP_KEY/VIIRS_SNPP_NRT/world',
+    ),
 
   // Storms - ArcGIS
   ACTIVE_STORMS_URL: z

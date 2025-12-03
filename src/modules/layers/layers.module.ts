@@ -14,6 +14,8 @@ import {
   GlobalFlightsProvider,
   LiveFlightsProvider,
   FlightScheduleProvider,
+  WildfiresProvider,
+  Wis2StationsProvider,
 } from './providers';
 
 @Module({
@@ -32,6 +34,8 @@ import {
     GlobalFlightsProvider,
     LiveFlightsProvider,
     FlightScheduleProvider,
+    WildfiresProvider,
+    Wis2StationsProvider,
   ],
   exports: [
     VolcanoesProvider,
@@ -46,6 +50,8 @@ import {
     GlobalFlightsProvider,
     LiveFlightsProvider,
     FlightScheduleProvider,
+    WildfiresProvider,
+    Wis2StationsProvider,
   ],
 })
 export class LayersModule {}
