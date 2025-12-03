@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Hydroshed, HydroshedForestHistory } from '../entities';
+import { Hydroshed } from '../entities';
 import { CacheService } from '@/infra/cache/cache.service';
 
 export interface HydroshedDetails {
@@ -10,18 +10,6 @@ export interface HydroshedDetails {
   subArea: number;
   upArea: number;
   areaHa: number;
-  geometry?: object;
-  forestHistory: {
-    year: number;
-    forestAreaHa: number;
-    forestPercent: number | null;
-  }[];
-}
-
-export interface HydroshedForestHistoryQuery {
-  id: string;
-  startYear?: number;
-  endYear?: number;
 }
 
 @Injectable()
@@ -32,28 +20,20 @@ export class HydroshedsService {
   constructor(
     @InjectRepository(Hydroshed)
     private readonly hydroshedRepo: Repository<Hydroshed>,
-    @InjectRepository(HydroshedForestHistory)
-    private readonly forestHistoryRepo: Repository<HydroshedForestHistory>,
     private readonly cacheService: CacheService,
   ) {}
 
-  async getDetails(id: string, includeGeometry = false): Promise<HydroshedDetails> {
-    const cacheKey = `db:hydroshed:${id}:${includeGeometry}`;
+  async getDetails(id: string): Promise<HydroshedDetails> {
+    const cacheKey = `db:hydroshed:${id}`;
     const cached = await this.cacheService.get<HydroshedDetails>(cacheKey);
     if (cached) {
       return cached;
     }
 
-    const queryBuilder = this.hydroshedRepo
+    const hydroshed = await this.hydroshedRepo
       .createQueryBuilder('h')
-      .leftJoinAndSelect('h.forestHistory', 'fh')
-      .where('h.id = :id OR h.hybas_id = :id', { id });
-
-    if (includeGeometry) {
-      queryBuilder.addSelect('ST_AsGeoJSON(h.geometry)', 'geometry_json');
-    }
-
-    const hydroshed = await queryBuilder.getOne();
+      .where('h.id = :id OR h.hybas_id = :id', { id })
+      .getOne();
 
     if (!hydroshed) {
       throw new NotFoundException(`Hydroshed not found: ${id}`);
@@ -65,44 +45,7 @@ export class HydroshedsService {
       subArea: hydroshed.subArea,
       upArea: hydroshed.upArea,
       areaHa: hydroshed.areaHa,
-      forestHistory: hydroshed.forestHistory?.map((fh) => ({
-        year: fh.year,
-        forestAreaHa: fh.forestAreaHa,
-        forestPercent: fh.forestPercent,
-      })) || [],
     };
-
-    await this.cacheService.set(cacheKey, result, this.cacheTtl);
-    return result;
-  }
-
-  async getForestHistory(query: HydroshedForestHistoryQuery) {
-    const cacheKey = `db:hydroshed:fh:${query.id}:${query.startYear || ''}:${query.endYear || ''}`;
-    const cached = await this.cacheService.get(cacheKey);
-    if (cached) {
-      return cached;
-    }
-
-    const qb = this.forestHistoryRepo
-      .createQueryBuilder('fh')
-      .innerJoin('fh.hydroshed', 'h')
-      .where('h.id = :id OR h.hybas_id = :id', { id: query.id })
-      .orderBy('fh.year', 'ASC');
-
-    if (query.startYear) {
-      qb.andWhere('fh.year >= :startYear', { startYear: query.startYear });
-    }
-    if (query.endYear) {
-      qb.andWhere('fh.year <= :endYear', { endYear: query.endYear });
-    }
-
-    const history = await qb.getMany();
-
-    const result = history.map((fh) => ({
-      year: fh.year,
-      forestAreaHa: fh.forestAreaHa,
-      forestPercent: fh.forestPercent,
-    }));
 
     await this.cacheService.set(cacheKey, result, this.cacheTtl);
     return result;

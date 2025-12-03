@@ -3,11 +3,9 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { HydroshedForestHistory } from './hydroshed-forest-history.entity';
 
 @Entity('hydrosheds')
 export class Hydroshed {
@@ -48,10 +46,4 @@ export class Hydroshed {
     default: () => 'CURRENT_TIMESTAMP',
   })
   updatedAt: Date;
-
-  @OneToMany(
-    () => HydroshedForestHistory,
-    (forestHistory) => forestHistory.hydroshed,
-  )
-  forestHistory: HydroshedForestHistory[];
 }

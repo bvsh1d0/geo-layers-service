@@ -2,20 +2,10 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseGeoController } from './database-geo.controller';
 import { HydroshedsService, SoilsService } from './services';
-import {
-  Hydroshed,
-  HydroshedForestHistory,
-  Soil,
-  SoilForestHistory,
-} from './entities';
+import { Hydroshed, Soil } from './entities';
 import { CacheModule } from '@/infra/cache/cache.module';
 
-const entities = [
-  Hydroshed,
-  HydroshedForestHistory,
-  Soil,
-  SoilForestHistory,
-];
+const entities = [Hydroshed, Soil];
 
 @Module({
   imports: [

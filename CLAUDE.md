@@ -45,8 +45,8 @@ src/modules/
 │   ├── services/     # pmtiles-generator
 │   └── tiles.controller.ts
 │
-├── database-geo/     # Database-backed geo features
-│   ├── entities/     # hydroshed, soil (with forest history)
+├── database-geo/     # Database-backed geo features (geometry only)
+│   ├── entities/     # hydroshed, soil
 │   ├── services/     # hydrosheds, soils
 │   └── database-geo.controller.ts
 │
@@ -143,11 +143,9 @@ pnpm test               # Run tests
 |----------|--------|-------------|
 | `/database-geo/hydrosheds/:id` | PostGIS | Hydroshed details |
 | `/database-geo/hydrosheds/:id/geojson` | PostGIS | Hydroshed as GeoJSON |
-| `/database-geo/hydrosheds/:id/forest-history` | PostGIS | Forest history timeline |
 | `/database-geo/hydrosheds/at-point` | PostGIS | Find hydrosheds by point |
 | `/database-geo/soils/:id` | PostGIS | Soil details |
 | `/database-geo/soils/:id/geojson` | PostGIS | Soil as GeoJSON |
-| `/database-geo/soils/:id/forest-history` | PostGIS | Forest history timeline |
 | `/database-geo/soils/at-point` | PostGIS | Find soils by point |
 
 ### Vector Tiles (`/vector-tiles`)
