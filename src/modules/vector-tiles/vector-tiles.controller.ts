@@ -17,6 +17,36 @@ export class VectorTilesController {
     return this.vectorTilesService.getAvailableLayers();
   }
 
+  @Get(':layer/tilejson.json')
+  @ApiOperation({ summary: 'Get TileJSON metadata for a layer' })
+  @ApiParam({
+    name: 'layer',
+    enum: ['hydrosheds', 'soils', 'properties', 'restoration_areas'],
+  })
+  @ApiResponse({ status: 200, description: 'TileJSON metadata' })
+  getTileJson(@Param('layer') layer: LayerName) {
+    const layers = this.vectorTilesService.getAvailableLayers();
+    const layerInfo = layers.find((l) => l.name === layer);
+
+    return {
+      tilejson: '3.0.0',
+      name: layerInfo?.description || layer,
+      tiles: [`/vector-tiles/${layer}/{z}/{x}/{y}.mvt`],
+      minzoom: 0,
+      maxzoom: 14,
+      bounds: [-180, -85.051129, 180, 85.051129],
+      format: 'pbf',
+      vector_layers: [
+        {
+          id: layer,
+          description: layerInfo?.description,
+          minzoom: 0,
+          maxzoom: 14,
+        },
+      ],
+    };
+  }
+
   @Get(':layer/:z/:x/:y.mvt')
   @ApiOperation({ summary: 'Get MVT tile for a layer' })
   @ApiParam({ name: 'layer', enum: ['hydrosheds', 'soils', 'properties'] })

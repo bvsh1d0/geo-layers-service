@@ -6,6 +6,7 @@ import { envSchema } from './config/env';
 import { DatabaseModule } from './infra/database/database.module';
 import { CacheModule } from './infra/cache/cache.module';
 import { HttpModule } from './infra/http/http.module';
+import { ProcessingModule } from './infra/processing/processing.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { GeoJsonModule } from './modules/geojson/geojson.module';
@@ -19,6 +20,8 @@ import { DatabaseGeoModule } from './modules/database-geo/database-geo.module';
 import { VectorTilesModule } from './modules/vector-tiles/vector-tiles.module';
 import { SnapshotsModule } from './modules/snapshots/snapshots.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
+import { OgcModule } from './modules/ogc/ogc.module';
+import { GribModule } from './modules/grib/grib.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ApiKeyGuard } from './common/guards/api-key.guard';
 
@@ -54,6 +57,7 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     DatabaseModule,
     CacheModule,
     HttpModule,
+    ProcessingModule,
 
     // Modules - Data by Type
     GeoJsonModule,       // Point/polygon data
@@ -65,12 +69,16 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     TilesModule,         // PMTiles generation
     DatabaseGeoModule,   // Database geo features (hydrosheds, soils)
     VectorTilesModule,   // MVT vector tiles (hydrosheds, soils)
+    GribModule,          // GRIB2 format data (NOAA GFS)
 
     // Core Modules
     AuthModule,
     HealthModule,
     SnapshotsModule,
     SchedulerModule,
+
+    // OGC API compliance
+    OgcModule,
   ],
   providers: [
     {
