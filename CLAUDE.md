@@ -13,7 +13,40 @@ pnpm start:dev
 
 ## Architecture
 
-Data is organized by **type/format**, not by domain:
+Data is organized by **type/format**, not by domain.
+
+### Module Organization
+
+**Naming conventions:**
+- `providers/` → External API calls (HTTP to third-party services)
+- `services/` → Business logic, database operations, orchestration
+- `entities/` → TypeORM entities (database tables)
+- `dto/` → Request/response DTOs
+- `schedulers/` → Cron/scheduled background tasks
+- `gateways/` → WebSocket gateways
+
+### Data Fetching (External APIs)
+- `geojson/` → Multiple GeoJSON APIs (14 providers)
+- `earthengine/` → Google Earth Engine
+- `raster/` → Satellite imagery (EUMETSAT, NOAA NESDIS)
+- `timeseries/` → Weather data (OpenMeteo)
+- `imagery/` → Street imagery (Mapillary)
+- `grib/` → GRIB2 forecasts (NOAA GFS)
+
+### Data Serving (Client APIs)
+- `database-geo/` → PostGIS feature queries
+- `vector-tiles/` → MVT tile generation
+- `ogc/` → OGC API compliance facade
+
+### Data Processing
+- `tiles/` → PMTiles generation
+- `snapshots/` → Raw data persistence & feature extraction
+
+### Infrastructure
+- `auth/` → API key authentication
+- `health/` → Health checks
+- `scheduler/` → Background job orchestration
+- `streams/` → WebSocket connections (AIS)
 
 ```
 src/modules/
@@ -25,6 +58,11 @@ src/modules/
 ├── raster/           # WMS satellite imagery
 │   ├── providers/    # eumetsat-mumi, eumetsat-mtg, noaa-nesdis
 │   └── raster.controller.ts
+│
+├── grib/             # GRIB2 format data (NOAA GFS)
+│   ├── providers/    # gfs-fetcher
+│   ├── dto/
+│   └── grib.controller.ts
 │
 ├── streams/          # WebSocket real-time feeds
 │   └── gateways/     # ais-ships (AISStream.io)
@@ -43,20 +81,29 @@ src/modules/
 │
 ├── tiles/            # PMTiles generation
 │   ├── services/     # pmtiles-generator
+│   ├── schedulers/   # tiles-scheduler
 │   └── tiles.controller.ts
 │
-├── database-geo/     # Database-backed geo features (geometry only)
-│   ├── entities/     # hydroshed, soil
-│   ├── services/     # hydrosheds, soils
+├── database-geo/     # Database-backed geo features
+│   ├── entities/     # hydroshed, soil, property, restoration-area
+│   ├── services/     # hydrosheds, soils, properties, restoration-areas
 │   └── database-geo.controller.ts
 │
 ├── vector-tiles/     # MVT vector tiles
 │   └── vector-tiles.controller.ts
 │
+├── ogc/              # OGC API compliance
+│   └── ogc.controller.ts
+│
+├── snapshots/        # Data persistence
+│   ├── entities/     # raw-snapshot, geo-feature, daily-aggregate
+│   └── services/     # snapshot-storage, feature-extraction
+│
+├── scheduler/        # Background job orchestration
+│   └── schedulers/   # daily-snapshot
+│
 ├── auth/             # API key authentication
-├── health/           # Health check endpoints
-├── scheduler/        # Daily snapshot tasks
-└── snapshots/        # Data persistence
+└── health/           # Health check endpoints
 ```
 
 ## Key Commands
@@ -147,6 +194,14 @@ pnpm test               # Run tests
 | `/database-geo/soils/:id` | PostGIS | Soil details |
 | `/database-geo/soils/:id/geojson` | PostGIS | Soil as GeoJSON |
 | `/database-geo/soils/at-point` | PostGIS | Find soils by point |
+| `/database-geo/properties` | PostGIS | All properties as GeoJSON FeatureCollection |
+| `/database-geo/properties/:id` | PostGIS | Property details by ID or IBI code |
+| `/database-geo/properties/:id/geojson` | PostGIS | Property as GeoJSON |
+| `/database-geo/properties/at-point` | PostGIS | Find properties by point |
+| `/database-geo/restoration-areas` | PostGIS | All restoration areas as GeoJSON |
+| `/database-geo/restoration-areas/:id` | PostGIS | Restoration area details |
+| `/database-geo/restoration-areas/:id/geojson` | PostGIS | Restoration area as GeoJSON |
+| `/database-geo/restoration-areas/at-point` | PostGIS | Find restoration areas by point |
 
 ### Vector Tiles (`/vector-tiles`)
 

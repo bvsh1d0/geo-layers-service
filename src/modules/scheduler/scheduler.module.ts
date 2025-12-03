@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { GeoJsonModule } from '../geojson/geojson.module';
 import { SnapshotsModule } from '../snapshots/snapshots.module';
 import { ExternalLayerSource } from '../snapshots/entities/external-layer-source.entity';
-import { DailySnapshotTask } from './tasks/daily-snapshot.task';
+import { DailySnapshotScheduler } from './schedulers/daily-snapshot.scheduler';
 
 @Module({
   imports: [
@@ -13,6 +13,6 @@ import { DailySnapshotTask } from './tasks/daily-snapshot.task';
     GeoJsonModule,
     SnapshotsModule,
   ],
-  providers: [DailySnapshotTask],
+  providers: [DailySnapshotScheduler],
 })
 export class SchedulerModule {}

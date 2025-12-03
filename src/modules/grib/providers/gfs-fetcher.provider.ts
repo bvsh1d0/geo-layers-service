@@ -20,7 +20,7 @@ interface GfsDataCache {
 }
 
 /**
- * Service for fetching NOAA GFS wind data
+ * Provider for fetching NOAA GFS wind data
  *
  * GFS (Global Forecast System) provides global weather forecasts
  * Data is available in GRIB2 format from NOMADS
@@ -28,8 +28,8 @@ interface GfsDataCache {
  * Reference: https://nomads.ncep.noaa.gov/
  */
 @Injectable()
-export class GfsFetcherService implements OnModuleInit {
-  private readonly logger = new Logger(GfsFetcherService.name);
+export class GfsFetcherProvider implements OnModuleInit {
+  private readonly logger = new Logger(GfsFetcherProvider.name);
   private readonly cache = new Map<GfsLevel, GfsDataCache>();
   private readonly dataDir: string;
 

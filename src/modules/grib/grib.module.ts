@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { GribController } from './grib.controller';
-import { GfsFetcherService } from './services/gfs-fetcher.service';
+import { GfsFetcherProvider } from './providers/gfs-fetcher.provider';
 
 @Module({
   imports: [ScheduleModule.forRoot()],
   controllers: [GribController],
-  providers: [GfsFetcherService],
-  exports: [GfsFetcherService],
+  providers: [GfsFetcherProvider],
+  exports: [GfsFetcherProvider],
 })
 export class GribModule {}

@@ -23,8 +23,8 @@ import {
 } from '@/modules/geojson/providers';
 
 @Injectable()
-export class DailySnapshotTask {
-  private readonly logger = new Logger(DailySnapshotTask.name);
+export class DailySnapshotScheduler {
+  private readonly logger = new Logger(DailySnapshotScheduler.name);
   private readonly isEnabled: boolean;
 
   constructor(

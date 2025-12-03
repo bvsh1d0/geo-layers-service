@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, Logger, Res, NotFoundException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Response } from 'express';
-import { GfsFetcherService, GfsLevel } from './services/gfs-fetcher.service';
+import { GfsFetcherProvider, GfsLevel } from './providers/gfs-fetcher.provider';
 import { ProcessingService } from '@/infra/processing/processing.service';
 import {
   GribQueryDto,
@@ -16,7 +16,7 @@ export class GribController {
   private readonly logger = new Logger(GribController.name);
 
   constructor(
-    private readonly gfsFetcher: GfsFetcherService,
+    private readonly gfsFetcher: GfsFetcherProvider,
     private readonly processingService: ProcessingService,
   ) {}
 
