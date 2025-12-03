@@ -52,3 +52,19 @@ export class GetXyzTileDto {
   @Min(0)
   y: number;
 }
+
+export class GetHistoricalTileDto {
+  @ApiProperty({ description: 'Date for historical imagery (YYYY-MM-DD)' })
+  @IsString()
+  date: string;
+}
+
+export class BackfillHistoryDto {
+  @ApiProperty({ description: 'Start date (YYYY-MM-DD)' })
+  @IsString()
+  startDate: string;
+
+  @ApiProperty({ description: 'End date (YYYY-MM-DD)' })
+  @IsString()
+  endDate: string;
+}

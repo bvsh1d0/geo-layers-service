@@ -27,6 +27,7 @@ export interface RasterTileRequest {
   height: number;
   srs?: string;
   format?: string;
+  time?: string; // ISO 8601 format for historical imagery
 }
 
 export abstract class BaseRasterProvider {
@@ -64,7 +65,9 @@ export abstract class BaseRasterProvider {
       throw new Error(`Layer ${layer} not found`);
     }
 
-    const cacheKey = `raster:${this.providerName}:${layer}:${request.bbox}:${request.width}x${request.height}`;
+    // Include time in cache key if provided
+    const timeKey = request.time ? `:${request.time}` : '';
+    const cacheKey = `raster:${this.providerName}:${layer}:${request.bbox}:${request.width}x${request.height}${timeKey}`;
     const cached = await this.cacheService.get<string>(cacheKey);
     if (cached) {
       this.logger.debug(`Cache hit for ${layer}`);
@@ -85,10 +88,41 @@ export abstract class BaseRasterProvider {
     );
 
     const data = Buffer.from(response.data);
-    await this.cacheService.set(cacheKey, data.toString('base64'), this.cacheTtl);
+
+    // Cache historical imagery for longer (1 day) since it won't change
+    const ttl = request.time ? 86400 : this.cacheTtl;
+    await this.cacheService.set(cacheKey, data.toString('base64'), ttl);
 
     return {
       data,
+      contentType: layerInfo.format,
+    };
+  }
+
+  /**
+   * Fetch tile without caching - for direct storage
+   */
+  async fetchTileRaw(
+    layer: string,
+    request: RasterTileRequest,
+  ): Promise<{ data: Buffer; contentType: string }> {
+    const layerInfo = this.getLayerInfo().find((l) => l.name === layer);
+    if (!layerInfo) {
+      throw new Error(`Layer ${layer} not found`);
+    }
+
+    const url = this.buildWmsUrl(layerInfo, request);
+    this.logger.debug(`Fetching raw tile: ${url}`);
+
+    const response = await firstValueFrom(
+      this.httpService.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 60000, // Longer timeout for historical fetches
+      }),
+    );
+
+    return {
+      data: Buffer.from(response.data),
       contentType: layerInfo.format,
     };
   }
@@ -106,6 +140,11 @@ export abstract class BaseRasterProvider {
       format: request.format || layer.format,
       transparent: layer.transparent.toString(),
     });
+
+    // Add TIME parameter for historical imagery (ISO 8601)
+    if (request.time) {
+      params.append('time', request.time);
+    }
 
     return `${layer.baseUrl}?${params.toString()}`;
   }

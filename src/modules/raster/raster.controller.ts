@@ -1,12 +1,13 @@
-import { Controller, Get, Param, Query, Res, Header } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { Controller, Get, Post, Param, Query, Res, Body } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Response } from 'express';
-import { GetWmsTileDto, GetXyzTileDto } from './dto';
+import { GetWmsTileDto, GetXyzTileDto, GetHistoricalTileDto, BackfillHistoryDto } from './dto';
 import {
   EumetsatMumiProvider,
   EumetsatMtgProvider,
   NoaaNesdisProvider,
 } from './providers';
+import { RasterArchiveService } from './services/raster-archive.service';
 
 @ApiTags('raster')
 @Controller('raster')
@@ -15,6 +16,7 @@ export class RasterController {
     private readonly eumetsatMumi: EumetsatMumiProvider,
     private readonly eumetsatMtg: EumetsatMtgProvider,
     private readonly noaaNesdis: NoaaNesdisProvider,
+    private readonly archiveService: RasterArchiveService,
   ) {}
 
   // ==================== CAPABILITIES ====================
@@ -108,5 +110,94 @@ export class RasterController {
     res.set('Content-Type', result.contentType);
     res.set('Cache-Control', 'public, max-age=300');
     res.send(result.data);
+  }
+
+  // ==================== HISTORICAL ARCHIVE ====================
+
+  @Get('history/providers')
+  @ApiOperation({ summary: 'Get archivable providers and their layers' })
+  getArchivableProviders() {
+    return {
+      providers: this.archiveService.getArchivableProviders(),
+      endpoints: {
+        getImage: 'GET /raster/history/:provider/:layer?date=YYYY-MM-DD',
+        getDates: 'GET /raster/history/:provider/:layer/dates',
+        getStats: 'GET /raster/history/stats',
+        backfill: 'POST /raster/history/:provider/:layer/backfill',
+        captureDaily: 'POST /raster/history/capture-daily',
+      },
+    };
+  }
+
+  @Get('history/stats')
+  @ApiOperation({ summary: 'Get raster archive storage statistics' })
+  async getArchiveStats() {
+    return this.archiveService.getStorageStats();
+  }
+
+  @Get('history/:provider/:layer/dates')
+  @ApiOperation({ summary: 'Get available dates for a provider/layer' })
+  @ApiParam({ name: 'provider', enum: ['eumetsat-mumi', 'eumetsat-mtg'] })
+  @ApiParam({ name: 'layer', description: 'Layer name (e.g., natural_color, ir_cloud, geocolor)' })
+  @ApiQuery({ name: 'startDate', required: false, description: 'Start date filter (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'endDate', required: false, description: 'End date filter (YYYY-MM-DD)' })
+  async getAvailableDates(
+    @Param('provider') provider: string,
+    @Param('layer') layer: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    const dates = await this.archiveService.getAvailableDates(
+      provider,
+      layer,
+      startDate ? new Date(startDate) : undefined,
+      endDate ? new Date(endDate) : undefined,
+    );
+
+    return {
+      provider,
+      layer,
+      count: dates.length,
+      dates,
+    };
+  }
+
+  @Get('history/:provider/:layer')
+  @ApiOperation({ summary: 'Get historical satellite image for a specific date' })
+  @ApiParam({ name: 'provider', enum: ['eumetsat-mumi', 'eumetsat-mtg'] })
+  @ApiParam({ name: 'layer', description: 'Layer name' })
+  async getHistoricalImage(
+    @Param('provider') provider: string,
+    @Param('layer') layer: string,
+    @Query() dto: GetHistoricalTileDto,
+    @Res() res: Response,
+  ) {
+    const date = new Date(dto.date);
+    const result = await this.archiveService.getSnapshotImage(provider, layer, date);
+
+    res.set('Content-Type', result.contentType);
+    res.set('Cache-Control', 'public, max-age=86400'); // 1 day cache for historical
+    res.send(result.data);
+  }
+
+  @Post('history/capture-daily')
+  @ApiOperation({ summary: 'Capture daily snapshots for all configured providers' })
+  async captureDailySnapshots() {
+    return this.archiveService.captureDailySnapshots();
+  }
+
+  @Post('history/:provider/:layer/backfill')
+  @ApiOperation({ summary: 'Backfill historical data for a date range' })
+  @ApiParam({ name: 'provider', enum: ['eumetsat-mumi', 'eumetsat-mtg'] })
+  @ApiParam({ name: 'layer', description: 'Layer name' })
+  async backfillHistory(
+    @Param('provider') provider: string,
+    @Param('layer') layer: string,
+    @Body() dto: BackfillHistoryDto,
+  ) {
+    const startDate = new Date(dto.startDate);
+    const endDate = new Date(dto.endDate);
+
+    return this.archiveService.backfillHistory(provider, layer, startDate, endDate);
   }
 }
