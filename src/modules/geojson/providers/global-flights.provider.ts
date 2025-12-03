@@ -73,20 +73,26 @@ export class GlobalFlightsProvider extends BaseLayerProvider {
             coordinates: [longitude, latitude],
           },
           properties: {
+            // Core identifiers
             icao24,
             callsign: callsign?.trim(),
             originCountry,
+            // Timestamps
             timePosition,
             lastContact,
+            // Position & movement
             baroAltitude,
+            geoAltitude,
             onGround,
             velocity,
             trueTrack,
             verticalRate,
-            geoAltitude,
+            // Status
             squawk,
             spi,
+            // Data source info
             positionSource,
+            sensors,
           },
         });
       }

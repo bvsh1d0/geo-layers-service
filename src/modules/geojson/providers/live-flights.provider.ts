@@ -83,20 +83,47 @@ export class LiveFlightsProvider extends BaseLayerProvider {
             coordinates: [aircraft.lon, aircraft.lat],
           },
           properties: {
+            // Core identifiers
             hex: aircraft.hex,
             type: aircraft.t,
             flight: aircraft.flight?.trim(),
             registration: aircraft.r,
+            // Position & movement
             altitudeBaro: aircraft.alt_baro,
             altitudeGeom: aircraft.alt_geom,
             groundSpeed: aircraft.gs,
             track: aircraft.track,
             baroRate: aircraft.baro_rate,
+            // Status
             squawk: aircraft.squawk,
             emergency: aircraft.emergency,
             category: aircraft.category,
             distance: aircraft.dst,
             direction: aircraft.dir,
+            // Navigation state
+            navQnh: aircraft.nav_qnh,
+            navAltitudeMcp: aircraft.nav_altitude_mcp,
+            navAltitudeFms: aircraft.nav_altitude_fms,
+            navHeading: aircraft.nav_heading,
+            navModes: aircraft.nav_modes,
+            // Position quality metrics
+            nic: aircraft.nic,
+            rc: aircraft.rc,
+            seenPos: aircraft.seen_pos,
+            nicBaro: aircraft.nic_baro,
+            nacP: aircraft.nac_p,
+            nacV: aircraft.nac_v,
+            sil: aircraft.sil,
+            silType: aircraft.sil_type,
+            gva: aircraft.gva,
+            sda: aircraft.sda,
+            // Signal & tracking
+            mlat: aircraft.mlat,
+            tisb: aircraft.tisb,
+            messages: aircraft.messages,
+            seen: aircraft.seen,
+            rssi: aircraft.rssi,
+            version: aircraft.version,
           },
         });
       }

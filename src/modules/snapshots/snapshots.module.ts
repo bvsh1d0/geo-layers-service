@@ -5,6 +5,7 @@ import { RawSnapshot } from './entities/raw-snapshot.entity';
 import { GeoFeature } from './entities/geo-feature.entity';
 import { DailyAggregate } from './entities/daily-aggregate.entity';
 import { SnapshotStorageService } from './services/snapshot-storage.service';
+import { FeatureExtractionService } from './services/feature-extraction.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { SnapshotStorageService } from './services/snapshot-storage.service';
       DailyAggregate,
     ]),
   ],
-  providers: [SnapshotStorageService],
-  exports: [SnapshotStorageService, TypeOrmModule],
+  providers: [SnapshotStorageService, FeatureExtractionService],
+  exports: [SnapshotStorageService, FeatureExtractionService, TypeOrmModule],
 })
 export class SnapshotsModule {}
