@@ -6,6 +6,7 @@ import {
   EumetsatMumiProvider,
   EumetsatMtgProvider,
   NoaaNesdisProvider,
+  NoaaNcepProvider,
 } from './providers';
 import { RasterArchiveService } from './services/raster-archive.service';
 
@@ -16,6 +17,7 @@ export class RasterController {
     private readonly eumetsatMumi: EumetsatMumiProvider,
     private readonly eumetsatMtg: EumetsatMtgProvider,
     private readonly noaaNesdis: NoaaNesdisProvider,
+    private readonly noaaNcep: NoaaNcepProvider,
     private readonly archiveService: RasterArchiveService,
   ) {}
 
@@ -40,6 +42,12 @@ export class RasterController {
           name: 'noaa-nesdis',
           title: 'NOAA NESDIS XYZ Tiles',
           layers: [this.noaaNesdis.getLayerInfo()],
+        },
+        {
+          name: 'noaa-ncep',
+          title: 'NOAA NCEP Weather Radar (WMS)',
+          description: 'MRMS radar composites, hazards, and warnings',
+          layers: this.noaaNcep.getLayerInfo(),
         },
       ],
     };
@@ -88,6 +96,59 @@ export class RasterController {
 
     res.set('Content-Type', result.contentType);
     res.set('Cache-Control', 'public, max-age=300');
+    res.send(result.data);
+  }
+
+  // ==================== NOAA NCEP (Weather Radar) ====================
+
+  @Get('noaa/ncep/layers')
+  @ApiOperation({ summary: 'Get available NOAA NCEP radar layers' })
+  getNoaaNcepLayers() {
+    return {
+      provider: 'noaa-ncep',
+      title: 'NOAA NCEP Weather Radar',
+      description: 'Multi-Radar/Multi-Sensor (MRMS) composites and hazards',
+      layers: this.noaaNcep.getLayerInfo(),
+      regions: ['conus', 'alaska', 'hawaii', 'carib', 'regions'],
+      products: {
+        bref: 'Base Reflectivity',
+        cref: 'Composite Reflectivity',
+        echo_tops: 'Enhanced Echo Tops',
+        precip_type: 'Precipitation Type',
+        hazards: 'Watches, Warnings & Advisories',
+      },
+    };
+  }
+
+  @Get('noaa/ncep/:layer')
+  @ApiOperation({ summary: 'Get NOAA NCEP radar WMS tile' })
+  @ApiParam({
+    name: 'layer',
+    enum: [
+      'conus_bref', 'conus_cref', 'conus_echo_tops', 'conus_precip_type',
+      'alaska_bref', 'alaska_cref',
+      'hawaii_bref', 'hawaii_cref',
+      'carib_bref', 'carib_cref',
+      'regions_bref', 'regions_cref',
+      'hazards',
+    ],
+    description: 'Radar layer name',
+  })
+  async getNoaaNcepTile(
+    @Param('layer') layer: string,
+    @Query() dto: GetWmsTileDto,
+    @Res() res: Response,
+  ) {
+    const result = await this.noaaNcep.getTile(layer, {
+      bbox: dto.bbox,
+      width: dto.width,
+      height: dto.height,
+      srs: dto.srs,
+      format: dto.format,
+    });
+
+    res.set('Content-Type', result.contentType);
+    res.set('Cache-Control', 'public, max-age=120'); // 2 min cache for radar
     res.send(result.data);
   }
 

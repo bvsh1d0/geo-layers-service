@@ -28,7 +28,7 @@ Data is organized by **type/format**, not by domain.
 ### Data Fetching (External APIs)
 - `geojson/` → Multiple GeoJSON APIs (14 providers)
 - `earthengine/` → Google Earth Engine
-- `raster/` → Satellite imagery (EUMETSAT, NOAA NESDIS)
+- `raster/` → Satellite imagery & radar (EUMETSAT, NOAA NESDIS, NOAA NCEP)
 - `timeseries/` → Weather data (OpenMeteo)
 - `imagery/` → Street imagery (Mapillary)
 - `grib/` → GRIB2 forecasts (NOAA GFS)
@@ -57,8 +57,10 @@ src/modules/
 │   ├── dto/
 │   └── geojson.controller.ts
 │
-├── raster/           # WMS satellite imagery
-│   ├── providers/    # eumetsat-mumi, eumetsat-mtg, noaa-nesdis
+├── raster/           # WMS satellite imagery & radar
+│   ├── providers/    # eumetsat-mumi, eumetsat-mtg, noaa-nesdis, noaa-ncep
+│   ├── entities/     # raster-snapshot (for historical archive)
+│   ├── services/     # raster-archive
 │   └── raster.controller.ts
 │
 ├── grib/             # GRIB2 format data (NOAA GFS)
@@ -158,6 +160,18 @@ pnpm test               # Run tests
 | `/raster/eumetsat/mumi/:layer` | EUMETSAT | Natural color, IR cloud WMS |
 | `/raster/eumetsat/mtg/:layer` | EUMETSAT | MTG GeoColor WMS |
 | `/raster/noaa/nesdis/:z/:x/:y` | NOAA NESDIS | GeoColor XYZ tiles |
+| `/raster/noaa/ncep/layers` | NOAA NCEP | List radar layers |
+| `/raster/noaa/ncep/:layer` | NOAA NCEP | Weather radar WMS (MRMS) |
+| `/raster/history/:provider/:layer` | Database | Historical imagery (date param) |
+| `/raster/history/:provider/:layer/dates` | Database | Available archive dates |
+
+**NOAA NCEP Radar Layers:**
+- `conus_bref`, `conus_cref` - CONUS base/composite reflectivity
+- `alaska_bref`, `alaska_cref` - Alaska radar
+- `hawaii_bref`, `hawaii_cref` - Hawaii radar
+- `carib_bref`, `carib_cref` - Caribbean radar
+- `regions_bref`, `regions_cref` - All regions combined
+- `hazards` - Watches, warnings & advisories
 
 ### Earth Engine (`/earthengine`)
 
