@@ -111,6 +111,12 @@ export const envSchema = z.object({
     .default('https://aerodatabox.p.rapidapi.com'),
   AERODATABOX_API_KEY: z.string().optional(),
 
+  // Streams - AIS Ships
+  AIS_STREAM_API_KEY: z.string().optional(),
+
+  // Imagery - Mapillary
+  MAPILLARY_ACCESS_TOKEN: z.string().optional(),
+
   // Scheduler
   SCHEDULER_ENABLED: coerceBoolean.default(true),
 

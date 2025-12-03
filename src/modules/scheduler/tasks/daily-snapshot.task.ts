@@ -14,7 +14,7 @@ import {
   BuoysLatestProvider,
   NWSWeatherStationsProvider,
   AZOSWeatherNetworkProvider,
-} from '@/modules/layers/providers';
+} from '@/modules/geojson/providers';
 
 @Injectable()
 export class DailySnapshotTask {

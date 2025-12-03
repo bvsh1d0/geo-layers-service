@@ -8,7 +8,11 @@ import { CacheModule } from './infra/cache/cache.module';
 import { HttpModule } from './infra/http/http.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
-import { LayersModule } from './modules/layers/layers.module';
+import { GeoJsonModule } from './modules/geojson/geojson.module';
+import { RasterModule } from './modules/raster/raster.module';
+import { StreamsModule } from './modules/streams/streams.module';
+import { TimeseriesModule } from './modules/timeseries/timeseries.module';
+import { ImageryModule } from './modules/imagery/imagery.module';
 import { SnapshotsModule } from './modules/snapshots/snapshots.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -47,10 +51,16 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     CacheModule,
     HttpModule,
 
-    // Modules
+    // Modules - Data by Type
+    GeoJsonModule,     // Point/polygon data
+    RasterModule,      // WMS satellite imagery
+    StreamsModule,     // WebSocket streams (AIS)
+    TimeseriesModule,  // Forecasts & historical
+    ImageryModule,     // Street-level imagery
+
+    // Core Modules
     AuthModule,
     HealthModule,
-    LayersModule,
     SnapshotsModule,
     SchedulerModule,
   ],
