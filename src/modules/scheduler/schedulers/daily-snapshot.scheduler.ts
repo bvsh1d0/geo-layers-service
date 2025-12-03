@@ -22,10 +22,34 @@ import {
   Wis2StationsProvider,
 } from '@/modules/geojson/providers';
 
+export type ProviderKey =
+  | 'volcanoes'
+  | 'active-volcanoes'
+  | 'earthquakes'
+  | 'wildfires'
+  | 'active-storms'
+  | 'recent-storms'
+  | 'buoys-recent'
+  | 'buoys-latest'
+  | 'nws-weather-stations'
+  | 'azos-weather-network'
+  | 'wis2-stations';
+
+export interface TriggerResult {
+  provider: string;
+  success: boolean;
+  featureCount?: number;
+  snapshotId?: string;
+  newFeatures?: number;
+  updatedFeatures?: number;
+  error?: string;
+}
+
 @Injectable()
 export class DailySnapshotScheduler {
   private readonly logger = new Logger(DailySnapshotScheduler.name);
   private readonly isEnabled: boolean;
+  private lastRunTimes: Record<string, Date> = {};
 
   constructor(
     private readonly configService: ConfigService<Env, true>,
@@ -177,5 +201,145 @@ export class DailySnapshotScheduler {
     }
 
     this.logger.log('Daily aggregate computation completed');
+  }
+
+  // ============================================
+  // Public methods for manual triggering
+  // ============================================
+
+  /**
+   * Get current scheduler status
+   */
+  getStatus() {
+    return {
+      enabled: this.isEnabled,
+      lastRunTimes: this.lastRunTimes,
+      schedules: {
+        dailySnapshot: 'EVERY_DAY_AT_MIDNIGHT (UTC)',
+        highFrequencySnapshot: 'Every 6 hours (UTC)',
+        dailyAggregates: '1 AM UTC',
+      },
+    };
+  }
+
+  /**
+   * Trigger snapshot for a single provider
+   */
+  async triggerProvider(providerKey: ProviderKey): Promise<TriggerResult> {
+    const providerMap = this.getProviderMap();
+    const entry = providerMap[providerKey];
+
+    if (!entry) {
+      return {
+        provider: providerKey,
+        success: false,
+        error: `Unknown provider: ${providerKey}`,
+      };
+    }
+
+    try {
+      this.logger.log(`Manual trigger: collecting snapshot for ${providerKey}`);
+      const response = await entry.fetcher();
+      const snapshot = await this.snapshotStorage.storeSnapshot(entry.layerProvider, response);
+
+      this.logger.log(`Manual trigger: extracting features for ${providerKey}`);
+      const extractResult = await this.featureExtraction.extractFromSnapshot(snapshot.id);
+
+      this.lastRunTimes[providerKey] = new Date();
+
+      return {
+        provider: providerKey,
+        success: true,
+        featureCount: response.count || response.features?.length || 0,
+        snapshotId: snapshot.id,
+        newFeatures: extractResult.newFeatures,
+        updatedFeatures: extractResult.updatedFeatures,
+      };
+    } catch (error) {
+      this.logger.error(`Manual trigger failed for ${providerKey}: ${error}`);
+      return {
+        provider: providerKey,
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  /**
+   * Trigger snapshots for all providers
+   */
+  async triggerAll(): Promise<TriggerResult[]> {
+    const providerMap = this.getProviderMap();
+    const results: TriggerResult[] = [];
+
+    for (const providerKey of Object.keys(providerMap) as ProviderKey[]) {
+      const result = await this.triggerProvider(providerKey);
+      results.push(result);
+    }
+
+    return results;
+  }
+
+  /**
+   * Get mapping of provider keys to their fetchers and LayerProvider enums
+   */
+  private getProviderMap(): Record<
+    ProviderKey,
+    { layerProvider: LayerProvider; fetcher: () => Promise<any> }
+  > {
+    return {
+      'volcanoes': {
+        layerProvider: LayerProvider.VOLCANOES,
+        fetcher: () => this.volcanoesProvider.execute(),
+      },
+      'active-volcanoes': {
+        layerProvider: LayerProvider.ACTIVE_VOLCANOES,
+        fetcher: () => this.activeVolcanoesProvider.execute(),
+      },
+      'earthquakes': {
+        layerProvider: LayerProvider.EARTHQUAKES,
+        fetcher: () => {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          return this.earthquakesProvider.execute({
+            startTime: yesterday.toISOString(),
+            endTime: new Date().toISOString(),
+            minMagnitude: 4.5,
+          });
+        },
+      },
+      'wildfires': {
+        layerProvider: LayerProvider.WILDFIRES,
+        fetcher: () => this.wildfiresProvider.execute({ days: 7 }),
+      },
+      'active-storms': {
+        layerProvider: LayerProvider.ACTIVE_STORMS,
+        fetcher: () => this.activeStormsProvider.execute(),
+      },
+      'recent-storms': {
+        layerProvider: LayerProvider.RECENT_STORMS,
+        fetcher: () => this.recentStormsProvider.execute(),
+      },
+      'buoys-recent': {
+        layerProvider: LayerProvider.BUOYS_RECENT,
+        fetcher: () => this.buoysRecentProvider.execute(),
+      },
+      'buoys-latest': {
+        layerProvider: LayerProvider.BUOYS_LATEST,
+        fetcher: () => this.buoysLatestProvider.execute(),
+      },
+      'nws-weather-stations': {
+        layerProvider: LayerProvider.NWS_WEATHER_STATIONS,
+        fetcher: () => this.nwsWeatherStationsProvider.execute(),
+      },
+      'azos-weather-network': {
+        layerProvider: LayerProvider.AZOS_WEATHER_NETWORK,
+        fetcher: () => this.azosWeatherNetworkProvider.execute(),
+      },
+      'wis2-stations': {
+        layerProvider: LayerProvider.WIS2_STATIONS,
+        fetcher: () => this.wis2StationsProvider.execute({}),
+      },
+    };
   }
 }
