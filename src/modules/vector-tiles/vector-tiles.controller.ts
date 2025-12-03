@@ -19,7 +19,7 @@ export class VectorTilesController {
 
   @Get(':layer/:z/:x/:y.mvt')
   @ApiOperation({ summary: 'Get MVT tile for a layer' })
-  @ApiParam({ name: 'layer', enum: ['hydrosheds', 'soils'] })
+  @ApiParam({ name: 'layer', enum: ['hydrosheds', 'soils', 'properties'] })
   @ApiParam({ name: 'z', description: 'Zoom level' })
   @ApiParam({ name: 'x', description: 'Tile X coordinate' })
   @ApiParam({ name: 'y', description: 'Tile Y coordinate' })
@@ -46,7 +46,7 @@ export class VectorTilesController {
 
   @Get(':layer/:z/:x/:y.pbf')
   @ApiOperation({ summary: 'Get PBF tile for a layer (alias for MVT)' })
-  @ApiParam({ name: 'layer', enum: ['hydrosheds', 'soils'] })
+  @ApiParam({ name: 'layer', enum: ['hydrosheds', 'soils', 'properties'] })
   @ApiParam({ name: 'z', description: 'Zoom level' })
   @ApiParam({ name: 'x', description: 'Tile X coordinate' })
   @ApiParam({ name: 'y', description: 'Tile Y coordinate' })

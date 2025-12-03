@@ -10,7 +10,7 @@ export interface TileParams {
   y: number;
 }
 
-export type LayerName = 'hydrosheds' | 'soils';
+export type LayerName = 'hydrosheds' | 'soils' | 'properties';
 
 @Injectable()
 export class VectorTilesService {
@@ -44,6 +44,9 @@ export class VectorTilesService {
         break;
       case 'soils':
         tile = await this.getSoilsTile(params);
+        break;
+      case 'properties':
+        tile = await this.getPropertiesTile(params);
         break;
       default:
         throw new Error(`Unknown layer: ${layer}`);
@@ -116,6 +119,37 @@ export class VectorTilesService {
     return result[0]?.mvt || Buffer.alloc(0);
   }
 
+  private async getPropertiesTile(params: TileParams): Promise<Buffer> {
+    const { z, x, y } = params;
+
+    const result = await this.dataSource.query(
+      `
+      WITH mvtgeom AS (
+        SELECT
+          ST_AsMVTGeom(
+            ST_Transform(p.geometry, 3857),
+            ST_TileEnvelope($1, $2, $3),
+            4096,
+            256,
+            true
+          ) AS geom,
+          p.id,
+          p.ibi_code,
+          p.name,
+          p.area_ha
+        FROM properties p
+        WHERE p.geometry && ST_Transform(ST_TileEnvelope($1, $2, $3), 4326)
+          AND ST_Intersects(p.geometry, ST_Transform(ST_TileEnvelope($1, $2, $3), 4326))
+      )
+      SELECT ST_AsMVT(mvtgeom.*, 'properties', 4096) AS mvt
+      FROM mvtgeom;
+      `,
+      [z, x, y],
+    );
+
+    return result[0]?.mvt || Buffer.alloc(0);
+  }
+
   /**
    * Get available layers
    */
@@ -130,6 +164,11 @@ export class VectorTilesService {
         name: 'soils',
         table: 'soils',
         description: 'Soil classification polygons',
+      },
+      {
+        name: 'properties',
+        table: 'properties',
+        description: 'Property boundaries with IBI codes',
       },
     ];
   }

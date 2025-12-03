@@ -155,7 +155,7 @@ pnpm test               # Run tests
 | Endpoint | Source | Description |
 |----------|--------|-------------|
 | `/vector-tiles/layers` | - | List available MVT layers |
-| `/vector-tiles/:layer/:z/:x/:y.mvt` | PostGIS | MVT tiles (hydrosheds, soils) |
+| `/vector-tiles/:layer/:z/:x/:y.mvt` | PostGIS | MVT tiles (hydrosheds, soils, properties) |
 | `/vector-tiles/:layer/:z/:x/:y.pbf` | PostGIS | PBF tiles (alias) |
 
 ### WebSocket (`/streams/ais`)
