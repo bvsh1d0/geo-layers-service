@@ -10,7 +10,7 @@ export interface TileParams {
   y: number;
 }
 
-export type LayerName = 'hydrosheds' | 'soils' | 'properties';
+export type LayerName = 'hydrosheds' | 'soils' | 'properties' | 'restoration_areas';
 
 @Injectable()
 export class VectorTilesService {
@@ -47,6 +47,9 @@ export class VectorTilesService {
         break;
       case 'properties':
         tile = await this.getPropertiesTile(params);
+        break;
+      case 'restoration_areas':
+        tile = await this.getRestorationAreasTile(params);
         break;
       default:
         throw new Error(`Unknown layer: ${layer}`);
@@ -150,6 +153,36 @@ export class VectorTilesService {
     return result[0]?.mvt || Buffer.alloc(0);
   }
 
+  private async getRestorationAreasTile(params: TileParams): Promise<Buffer> {
+    const { z, x, y } = params;
+
+    const result = await this.dataSource.query(
+      `
+      WITH mvtgeom AS (
+        SELECT
+          ST_AsMVTGeom(
+            ST_Transform(ra.geometry, 3857),
+            ST_TileEnvelope($1, $2, $3),
+            4096,
+            256,
+            true
+          ) AS geom,
+          ra.id,
+          ra.name,
+          ra.area_ha
+        FROM restoration_areas ra
+        WHERE ra.geometry && ST_Transform(ST_TileEnvelope($1, $2, $3), 4326)
+          AND ST_Intersects(ra.geometry, ST_Transform(ST_TileEnvelope($1, $2, $3), 4326))
+      )
+      SELECT ST_AsMVT(mvtgeom.*, 'restoration_areas', 4096) AS mvt
+      FROM mvtgeom;
+      `,
+      [z, x, y],
+    );
+
+    return result[0]?.mvt || Buffer.alloc(0);
+  }
+
   /**
    * Get available layers
    */
@@ -169,6 +202,11 @@ export class VectorTilesService {
         name: 'properties',
         table: 'properties',
         description: 'Property boundaries with IBI codes',
+      },
+      {
+        name: 'restoration_areas',
+        table: 'restoration_areas',
+        description: 'Restoration area polygons',
       },
     ];
   }
