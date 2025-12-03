@@ -13,6 +13,10 @@ import { RasterModule } from './modules/raster/raster.module';
 import { StreamsModule } from './modules/streams/streams.module';
 import { TimeseriesModule } from './modules/timeseries/timeseries.module';
 import { ImageryModule } from './modules/imagery/imagery.module';
+import { EarthEngineModule } from './modules/earthengine/earthengine.module';
+import { TilesModule } from './modules/tiles/tiles.module';
+import { DatabaseGeoModule } from './modules/database-geo/database-geo.module';
+import { VectorTilesModule } from './modules/vector-tiles/vector-tiles.module';
 import { SnapshotsModule } from './modules/snapshots/snapshots.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -52,11 +56,15 @@ import { ApiKeyGuard } from './common/guards/api-key.guard';
     HttpModule,
 
     // Modules - Data by Type
-    GeoJsonModule,     // Point/polygon data
-    RasterModule,      // WMS satellite imagery
-    StreamsModule,     // WebSocket streams (AIS)
-    TimeseriesModule,  // Forecasts & historical
-    ImageryModule,     // Street-level imagery
+    GeoJsonModule,       // Point/polygon data
+    RasterModule,        // WMS satellite imagery
+    StreamsModule,       // WebSocket streams (AIS)
+    TimeseriesModule,    // Forecasts & historical
+    ImageryModule,       // Street-level imagery
+    EarthEngineModule,   // Google Earth Engine (SBTN, RADD, GLAD, DIST, JAXA)
+    TilesModule,         // PMTiles generation
+    DatabaseGeoModule,   // Database geo features (hydrosheds, soils)
+    VectorTilesModule,   // MVT vector tiles (hydrosheds, soils)
 
     // Core Modules
     AuthModule,

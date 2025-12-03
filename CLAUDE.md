@@ -37,6 +37,22 @@ src/modules/
 │   ├── providers/    # mapillary
 │   └── imagery.controller.ts
 │
+├── earthengine/      # Google Earth Engine rasters
+│   ├── providers/    # sbtn, radd, glad, dist, jaxa-rainfall
+│   └── earthengine.controller.ts
+│
+├── tiles/            # PMTiles generation
+│   ├── services/     # pmtiles-generator
+│   └── tiles.controller.ts
+│
+├── database-geo/     # Database-backed geo features
+│   ├── entities/     # hydroshed, soil (with forest history)
+│   ├── services/     # hydrosheds, soils
+│   └── database-geo.controller.ts
+│
+├── vector-tiles/     # MVT vector tiles
+│   └── vector-tiles.controller.ts
+│
 ├── auth/             # API key authentication
 ├── health/           # Health check endpoints
 ├── scheduler/        # Daily snapshot tasks
@@ -84,6 +100,18 @@ pnpm test               # Run tests
 | `/raster/eumetsat/mtg/:layer` | EUMETSAT | MTG GeoColor WMS |
 | `/raster/noaa/nesdis/:z/:x/:y` | NOAA NESDIS | GeoColor XYZ tiles |
 
+### Earth Engine (`/earthengine`)
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/earthengine/sbtn` | GEE | SBTN Natural Lands (20 classes or binary) |
+| `/earthengine/radd` | GEE | RADD deforestation alerts |
+| `/earthengine/glad` | GEE | GLAD deforestation alerts |
+| `/earthengine/dist` | GEE | DIST vegetation disturbance |
+| `/earthengine/rainfall/data` | GEE/JAXA | Rainfall statistics for polygon |
+| `/earthengine/rainfall/map` | GEE/JAXA | Rainfall map tiles |
+| `/earthengine/status` | - | Earth Engine init status |
+
 ### Timeseries (`/timeseries`)
 
 | Endpoint | Source | Description |
@@ -99,6 +127,36 @@ pnpm test               # Run tests
 | `/imagery/mapillary/search` | Mapillary | Search street-level images |
 | `/imagery/mapillary/image/:id` | Mapillary | Get image details |
 | `/imagery/mapillary/nearby/:lat/:lng` | Mapillary | Images near location |
+
+### Tiles (`/tiles`)
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/tiles/status` | - | Tippecanoe status and tile list |
+| `/tiles/list` | - | List generated PMTiles |
+| `/tiles/:name` | - | Download PMTiles file |
+| `/tiles/generate/wildfires` | - | Trigger wildfires PMTiles generation |
+
+### Database Geo (`/database-geo`)
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/database-geo/hydrosheds/:id` | PostGIS | Hydroshed details |
+| `/database-geo/hydrosheds/:id/geojson` | PostGIS | Hydroshed as GeoJSON |
+| `/database-geo/hydrosheds/:id/forest-history` | PostGIS | Forest history timeline |
+| `/database-geo/hydrosheds/at-point` | PostGIS | Find hydrosheds by point |
+| `/database-geo/soils/:id` | PostGIS | Soil details |
+| `/database-geo/soils/:id/geojson` | PostGIS | Soil as GeoJSON |
+| `/database-geo/soils/:id/forest-history` | PostGIS | Forest history timeline |
+| `/database-geo/soils/at-point` | PostGIS | Find soils by point |
+
+### Vector Tiles (`/vector-tiles`)
+
+| Endpoint | Source | Description |
+|----------|--------|-------------|
+| `/vector-tiles/layers` | - | List available MVT layers |
+| `/vector-tiles/:layer/:z/:x/:y.mvt` | PostGIS | MVT tiles (hydrosheds, soils) |
+| `/vector-tiles/:layer/:z/:x/:y.pbf` | PostGIS | PBF tiles (alias) |
 
 ### WebSocket (`/streams/ais`)
 
@@ -127,6 +185,14 @@ AIS_STREAM_API_KEY=your-aisstream-key
 
 # Imagery
 MAPILLARY_ACCESS_TOKEN=your-mapillary-token
+
+# Earth Engine
+GEE_ENABLED=true
+GEE_SERVICE_EMAIL=your-service@project.iam.gserviceaccount.com
+GEE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----...
+
+# PMTiles
+PMTILES_OUTPUT_DIR=/tmp/pmtiles
 ```
 
 ## Adding New Providers
@@ -149,6 +215,13 @@ export class MyProvider extends BaseLayerProvider {
 2. Export from `providers/index.ts`
 3. Add to `geojson.module.ts`
 4. Add endpoint to `geojson.controller.ts`
+
+### Earth Engine Provider
+
+1. Create `src/modules/earthengine/providers/my-layer.provider.ts`
+2. Inject `EarthEngineService` and `CacheService`
+3. Use `eeService.getEE()` for Earth Engine API
+4. Add to module and controller
 
 ### Raster Provider
 

@@ -117,6 +117,14 @@ export const envSchema = z.object({
   // Imagery - Mapillary
   MAPILLARY_ACCESS_TOKEN: z.string().optional(),
 
+  // Earth Engine
+  GEE_ENABLED: coerceBoolean.default(false),
+  GEE_SERVICE_EMAIL: z.string().email().optional(),
+  GEE_PRIVATE_KEY: z.string().optional(),
+
+  // PMTiles
+  PMTILES_OUTPUT_DIR: z.string().default('/tmp/pmtiles'),
+
   // Scheduler
   SCHEDULER_ENABLED: coerceBoolean.default(true),
 
